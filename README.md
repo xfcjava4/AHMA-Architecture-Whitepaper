@@ -1,7 +1,7 @@
 # Autonomous Hardware & Minimalist Microkernel Architecture (AHMA)
 ### A Next-Generation Computing Paradigm for Instant Boot, Zero-Crash Isolation, and the AI Era
 
-[English](./README.md) | [简体中文](./README_zh.md) | [🚀 Interactive Diagram (在线架构动态演示)]([https://github.io/HMA-Architecture-Whitepaper/](https://github.com/xfcjava4/AHMA-Architecture-Whitepaper/edit/main/README.md))
+[English](./README.md) | [简体中文](./README_zh.md) | [🚀 Interactive Diagram (在线架构动态演示)]([https://github.io/HMA-Architecture-\Whitepaper/AHMA_Architecture_Diagram.html)
 
 
 ---
