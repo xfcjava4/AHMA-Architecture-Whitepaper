@@ -1,7 +1,8 @@
 # 下一代自主硬件与极简微内核系统架构（AHMA）白皮书
 ### 面向秒级启动、零崩溃隔离与 AI 时代的全新计算底层范式
 
-[English](./README.md) | [简体中文](./README_zh.md) | [交互式架构全景图](./AHMA_Architecture_Diagram.html)
+[English](./README.md) | [简体中文](./README_zh.md) | [🚀 在线体验架构动态原理图 (Interactive Diagram)](https://github.io)
+
 
 ---
 
