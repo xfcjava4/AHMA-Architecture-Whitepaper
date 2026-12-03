@@ -1,569 +1,685 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AHMA v2.0 Architecture Interactive Diagram</title>
+<title>AHMA v2.1 Architecture Interactive Diagram</title>
 <style>
   :root {
     --bg-dark: #070b14;
-    --panel-bg: #0f172a;
-    --border-glow: #1e293b;
-    --cyan: #00f0ff;
-    --green: #10b981;
-    --purple: #8b5cf6;
-    --amber: #f59e0b;
-    --red: #ef4444;
+    --bg-panel: #0f172a;
+    --bg-card: #162038;
+    --border-subtle: #1e293b;
     --text-main: #f8fafc;
     --text-muted: #94a3b8;
+    --accent-cyan: #06b6d4;
+    --accent-green: #10b981;
+    --accent-blue: #3b82f6;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-purple: #8b5cf6;
   }
-
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background-color: var(--bg-dark);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg-dark);
     color: var(--text-main);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     line-height: 1.6;
     padding: 20px;
-    background-image: 
-      radial-gradient(circle at 15% 50%, rgba(0, 240, 255, 0.06), transparent 25%),
-      radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.06), transparent 25%);
   }
-
-  .container { max-width: 1200px; margin: 0 auto; position: relative; }
-
-  .lang-switch {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    background: rgba(15, 23, 42, 0.9);
-    border: 1px solid var(--cyan);
-    color: var(--cyan);
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: bold;
-    cursor: pointer;
-    z-index: 100;
-    transition: all 0.2s;
-  }
-  .lang-switch:hover { background: var(--cyan); color: #000; }
-
+  .container { max-width: 1200px; margin: 0 auto; }
+  
+  /* Header */
   header {
-    text-align: center;
-    padding: 30px 20px 25px;
-    border-bottom: 1px solid var(--border-glow);
-    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 24px;
   }
   .badge {
     display: inline-block;
-    padding: 4px 12px;
-    background: rgba(0, 240, 255, 0.1);
-    border: 1px solid var(--cyan);
-    color: var(--cyan);
-    border-radius: 20px;
     font-size: 12px;
-    letter-spacing: 1px;
-    margin-bottom: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--accent-cyan);
+    background: rgba(6, 182, 212, 0.12);
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 8px;
   }
-  h1 {
-    font-size: 28px;
-    background: linear-gradient(90deg, #ffffff, var(--cyan), var(--purple));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin-bottom: 10px;
-  }
-  header p { color: var(--text-muted); font-size: 15px; max-width: 860px; margin: 0 auto; }
-
-  .control-bar {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-    flex-wrap: wrap;
-    margin-bottom: 22px;
-    padding: 15px;
-    background: rgba(15, 23, 42, 0.8);
-    border: 1px solid var(--border-glow);
-    border-radius: 12px;
-  }
-  button.ctrl-btn {
-    padding: 10px 20px;
-    border: none;
-    border-radius: 8px;
-    font-weight: bold;
+  h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+  .subtitle { color: var(--text-muted); font-size: 14px; }
+  .lang-btn {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--accent-cyan);
+    padding: 8px 16px;
+    border-radius: 6px;
     cursor: pointer;
-    font-size: 14px;
-    transition: all 0.25s ease;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .lang-btn:hover { background: rgba(6, 182, 212, 0.2); }
+
+  /* Controls */
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .ctrl-btn {
+    background: var(--bg-panel);
+    color: var(--text-main);
+    border: 1px solid var(--border-subtle);
+    padding: 12px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    text-align: left;
+    transition: all 0.2s;
     display: flex;
     align-items: center;
     gap: 8px;
   }
-  .btn-boot { background: var(--cyan); color: #000; box-shadow: 0 0 15px rgba(0, 240, 255, 0.4); }
-  .btn-boot:hover { transform: translateY(-2px); box-shadow: 0 0 25px rgba(0, 240, 255, 0.7); }
-  .btn-fault { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid var(--red); }
-  .btn-fault:hover { background: var(--red); color: #fff; }
-  .btn-heal { background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid var(--green); }
-  .btn-heal:hover { background: var(--green); color: #000; }
+  .ctrl-btn:hover { border-color: var(--accent-cyan); transform: translateY(-1px); }
+  .ctrl-btn.active { border-color: var(--accent-green); background: rgba(16, 185, 129, 0.12); }
+  .ctrl-btn.warn.active { border-color: var(--accent-red); background: rgba(239, 68, 68, 0.15); }
+  .ctrl-btn.stream.active { border-color: var(--accent-blue); background: rgba(59, 130, 246, 0.15); }
 
-  .status-banner {
-    text-align: center;
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 22px;
-    font-weight: bold;
-    font-size: 14px;
+  /* Status Banner */
+  .status-bar {
     background: rgba(16, 185, 129, 0.1);
-    border: 1px solid var(--green);
-    color: var(--green);
-    transition: all 0.3s ease;
-  }
-
-  .arch-layer {
-    background: var(--panel-bg);
-    border: 1px solid var(--border-glow);
-    border-radius: 14px;
-    padding: 20px;
-    margin-bottom: 18px;
-    position: relative;
-  }
-  .layer-title {
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #a7f3d0;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--cyan);
-    margin-bottom: 15px;
+    margin-bottom: 24px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px dashed #1e293b;
-    padding-bottom: 8px;
     flex-wrap: wrap;
     gap: 8px;
+    transition: all 0.3s;
+  }
+  .status-bar.alert {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.5);
+    color: #fecaca;
+  }
+  .status-bar.streaming {
+    background: rgba(59, 130, 246, 0.15);
+    border-color: rgba(59, 130, 246, 0.5);
+    color: #bfdbfe;
   }
 
-  .top-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
-  .box {
-    background: rgba(7, 11, 20, 0.7);
-    border: 1px solid #334155;
-    border-radius: 10px;
-    padding: 15px;
-  }
-  .box h3 { font-size: 16px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
-  .box p { font-size: 13px; color: var(--text-muted); }
-
-  .memory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
-  .sandbox {
-    background: rgba(139, 92, 246, 0.08);
-    border: 1px solid var(--purple);
-    border-radius: 10px;
-    padding: 15px;
-    transition: all 0.4s ease;
+  /* Architecture Layers */
+  .layer {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
     position: relative;
   }
-  .sandbox.active { border-color: var(--green); background: rgba(16, 185, 129, 0.08); }
-  .sandbox.standby { border-color: var(--cyan); background: rgba(0, 240, 255, 0.06); }
-  .sandbox.crashed {
-    border-color: var(--red);
-    background: rgba(239, 68, 68, 0.15);
-    animation: shake 0.4s ease;
+  .layer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--border-subtle);
   }
-  .key-tag {
-    display: inline-block;
-    font-family: monospace;
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 4px;
-    background: #1e293b;
-    color: var(--amber);
-    margin: 8px 0;
-  }
-  .flag-indicator {
-    float: right;
-    font-size: 11.5px;
-    font-weight: bold;
-    padding: 2px 8px;
-    border-radius: 12px;
-    background: rgba(16, 185, 129, 0.2);
-    color: var(--green);
-  }
-  .crashed .flag-indicator { background: rgba(239, 68, 68, 0.3); color: var(--red); }
+  .layer-title { font-size: 14px; font-weight: 700; color: var(--accent-cyan); letter-spacing: 0.5px; }
+  .layer-tag { font-size: 12px; color: var(--text-muted); font-family: monospace; }
 
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 14px;
+    transition: all 0.3s;
+  }
+  .card.highlight-green { border-color: var(--accent-green); box-shadow: 0 0 15px rgba(16, 185, 129, 0.15); }
+  .card.highlight-blue { border-color: var(--accent-blue); box-shadow: 0 0 15px rgba(59, 130, 246, 0.2); }
+  .card.highlight-red { border-color: var(--accent-red); box-shadow: 0 0 15px rgba(239, 68, 68, 0.25); }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .flag-pill {
+    font-size: 11px;
+    font-family: monospace;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--accent-green);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+  .flag-pill.standby { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); border-color: rgba(245, 158, 11, 0.3); }
+  .flag-pill.fault { background: rgba(239, 68, 68, 0.2); color: var(--accent-red); border-color: rgba(239, 68, 68, 0.4); }
+  .flag-pill.stream { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border-color: rgba(59, 130, 246, 0.4); }
+
+  .card h3 { font-size: 15px; margin-bottom: 6px; color: #fff; }
+  .meta-line {
+    font-family: monospace;
+    font-size: 11.5px;
+    color: var(--accent-cyan);
+    background: rgba(0, 0, 0, 0.25);
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .card p { font-size: 13px; color: var(--text-muted); }
+
+  /* Dual-Track Bus Bridge */
+  .bus-bridge {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 14px 0;
+  }
   .bus-pipe {
-    height: 36px;
-    margin: 10px 0;
-    background: linear-gradient(90deg, #0f172a, #1e293b, #0f172a);
-    border-top: 1px solid var(--cyan);
-    border-bottom: 1px solid var(--cyan);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-family: monospace;
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: bold;
-    color: var(--cyan);
-    letter-spacing: 1.5px;
+    justify-content: space-between;
     position: relative;
     overflow: hidden;
   }
-  .bus-pipe::after {
-    content: "⚡ ONBOARD FLASH ROM -> DUAL-PORT RAM ZERO-CONTENTION DMA ⚡";
-    animation: flow 3.5s linear infinite;
+  .pipe-stage1 {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #6ee7b7;
   }
-
-  .hw-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
-  .hw-card {
-    background: rgba(7, 11, 20, 0.85);
-    border: 1px solid #334155;
-    border-radius: 10px;
-    padding: 14px;
-    text-align: center;
+  .pipe-stage2 {
+    background: rgba(59, 130, 246, 0.08);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    color: #93c5fd;
   }
-  .hw-card h4 { font-size: 15px; margin-bottom: 5px; }
-  .hw-card p { font-size: 12px; color: #94a3b8; }
-  .hw-chip {
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%;
     display: inline-block;
-    margin-top: 8px;
-    padding: 3px 8px;
-    font-size: 11px;
-    background: rgba(0, 240, 255, 0.12);
-    color: var(--cyan);
-    border-radius: 4px;
-    font-family: monospace;
+    animation: pulse 1.2s infinite;
+  }
+  .dot-green { background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
+  .dot-blue { background: var(--accent-blue); box-shadow: 0 0 8px var(--accent-blue); }
+
+  @keyframes pulse {
+    0% { transform: scale(0.9); opacity: 0.6; }
+    50% { transform: scale(1.3); opacity: 1; }
+    100% { transform: scale(0.9); opacity: 0.6; }
   }
 
-  .specs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 25px; }
-  .spec-card {
-    background: var(--panel-bg);
-    border-left: 4px solid var(--cyan);
-    padding: 20px;
-    border-radius: 0 10px 10px 0;
+  /* CSR Register Table */
+  .csr-box {
+    margin-top: 14px;
+    background: #0b1120;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 12px;
+    overflow-x: auto;
   }
-  .spec-card h4 { color: #fff; margin-bottom: 8px; font-size: 16px; }
-  .spec-card p { color: var(--text-muted); font-size: 13.5px; }
+  .csr-title { font-size: 12.5px; font-weight: 700; color: var(--accent-purple); margin-bottom: 8px; font-family: monospace; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: monospace; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #1e293b; }
+  th { color: var(--text-muted); }
+  td.offset { color: var(--accent-cyan); }
+  td.reg { color: #e2e8f0; font-weight: 600; }
 
-  @keyframes flow {
-    0% { transform: translateX(-15%); opacity: 0.65; }
-    50% { opacity: 1; }
-    100% { transform: translateX(15%); opacity: 0.65; }
+  /* FAQ / Deep Dive Section */
+  .deep-dive {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 16px;
   }
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-6px); }
-    75% { transform: translateX(6px); }
+  .info-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 16px;
   }
-  @media (max-width: 768px) {
-    .top-grid, .memory-grid, .hw-grid, .specs-grid { grid-template-columns: 1fr; }
+  .info-card h4 { font-size: 14px; color: var(--accent-cyan); margin-bottom: 8px; }
+  .info-card p { font-size: 13px; color: var(--text-muted); }
+
+  @media (max-width: 700px) {
+    .bus-bridge { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
-
 <div class="container">
-  <button class="lang-switch" onclick="toggleLang()" id="langBtn">🌐 切换中文 / Switch to CN</button>
-
   <header>
-    <div class="badge" id="badgeText">NEXT-GEN COMPUTING ARCHITECTURE // AHMA v2.0</div>
-    <h1 id="mainTitle">Autonomous Hardware & Minimalist Microkernel Architecture</h1>
-    <p id="subTitle">On-Device Flash ROM Self-Boot (90%+ Driver Resident) · Dual-Port RAM Zero-Contention · Dynamic Key Sandboxing · Aerospace Fault Tolerance</p>
+    <div>
+      <div class="badge" data-i18n="badge">NEXT-GEN COMPUTING ARCHITECTURE // AHMA v2.1</div>
+      <h1 data-i18n="title">自主硬件与极简微内核系统架构 (AHMA v2.1)</h1>
+      <p class="subtitle" data-i18n="subtitle">板载 Flash 自举 (90%+驱动驻留) · 跨指令集免驱协议 · 两阶段亚秒级自举 (Stage-1/Stage-2) · 双口 RAM 零争用 · 航空级容错</p>
+    </div>
+    <button class="lang-btn" onclick="toggleLang()" id="langBtn">🌐 Switch to English</button>
   </header>
 
-  <div class="control-bar">
-    <button class="ctrl-btn btn-boot" onclick="simulateBoot()" id="btnBoot">⚡ 1. Power-On: Onboard Flash Self-Boot</button>
-    <button class="ctrl-btn btn-fault" onclick="simulateFault()" id="btnFault">🔥 2. Fault Injection: Primary Driver Crash</button>
-    <button class="ctrl-btn btn-heal" onclick="simulateHeal()" id="btnHeal">🛡️ 3. Aerospace Self-Healing via Port-A</button>
+  <!-- Interactive Simulation Controls -->
+  <div class="controls">
+    <button class="ctrl-btn active" id="btn-boot" onclick="simMode('boot')">
+      <span>⚡</span> <span data-i18n="btnBoot">1. 通电自举：Stage-1 闪电先锋 (<0.35s)</span>
+    </button>
+    <button class="ctrl-btn stream" id="btn-stage2" onclick="simMode('stage2')">
+      <span>🌊</span> <span data-i18n="btnStage2">2. 异步增援：Stage-2 后台无感满血</span>
+    </button>
+    <button class="ctrl-btn warn" id="btn-fault" onclick="simMode('fault')">
+      <span>🔥</span> <span data-i18n="btnFault">3. 故障注入：主驱动异常与微秒级熔断</span>
+    </button>
+    <button class="ctrl-btn" id="btn-heal" onclick="simMode('heal')">
+      <span>🛡️</span> <span data-i18n="btnHeal">4. 航天级自愈：Port-A 静默重载恢复</span>
+    </button>
   </div>
 
-  <div id="statusBanner" class="status-banner">
-    ✅ SYSTEM ONLINE | Kernel Boot: 0.35s | Zero SSD Contention (Onboard Flash ROM) | Dual-Port RAM Sandboxes Active | All Flags = READY (1)
+  <!-- Live Telemetry Status Bar -->
+  <div class="status-bar" id="statusBar">
+    <span id="statusText">✅ SYSTEM ONLINE | Stage-1 闪电先锋就绪 (0.35s) | 跨指令集字节码验签通过 | 双口 RAM 零总线争用 | All Flags = READY (1)</span>
+    <span id="fsmBadge" style="font-weight:700;">FSM: STAGE1_READY -> FULL_ACTIVE</span>
   </div>
 
-  <!-- LAYER 3 -->
-  <div class="arch-layer">
-    <div class="layer-title">
-      <span id="l3Title">LAYER 3 // Minimalist Microkernel & Arbiter (Port-B Execution)</span>
-      <span id="l3Sub">Zero-CPU Driver Copy · Signed OTA Flash Authorization · Lazy Fault Reporting</span>
+  <!-- LAYER 3: Minimalist Microkernel -->
+  <div class="layer">
+    <div class="layer-header">
+      <span class="layer-title" data-i18n="l3Title">LAYER 3 // 极简微内核与安全仲裁层 (Port-B CPU 零争用执行)</span>
+      <span class="layer-tag" data-i18n="l3Tag">ISA-Agnostic (x86 / ARM / RISC-V) · 动态兵符签发 · OTA 签名授权</span>
     </div>
-    <div class="top-grid">
-      <div class="box">
-        <h3 id="mkTitle">🧠 Minimalist Microkernel Core</h3>
-        <p id="mkDesc">80%+ smaller codebase. Strips all 3rd-party drivers. Boots straight to desktop in <strong>&lt;0.35s</strong>. Issues dynamic RAM keys, executes microsecond circuit-breaking, and authorizes signed OTA updates to peripheral Flash ROM.</p>
+    <div class="grid-2">
+      <div class="card" id="card-kernel">
+        <div class="card-top">
+          <h3 data-i18n="kCoreTitle">🧠 极简微内核核心 (Minimalist Microkernel)</h3>
+          <span class="flag-pill" id="kFlag">BOOT: 0.35s</span>
+        </div>
+        <p data-i18n="kCoreDesc">剥离 70%+ 第三方驱动包袱，代码量锐减。通电 0.35 秒直接升帐，通过统一环形队列 (Ring Buffer) 调度硬件，在 <5ms 内完成 Stage-1 控制面字节码 (Wasm/eBPF) 验签，并支持加密签名授权刷写外设 Flash OTA。</p>
       </div>
-      <div class="box">
-        <h3 id="regTitle">📋 Memory Flag Registry</h3>
-        <p id="regDesc">Tracks hardware readiness (<code>Flag = 1/0</code>). Verifies keys lazily only on app invocation—<strong>zero boot blocking</strong>, instant vendor accountability on failure.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- LAYER 2 -->
-  <div class="arch-layer">
-    <div class="layer-title">
-      <span id="l2Title">LAYER 2 // Dual-Port RAM & Cryptographic Key Sandboxes</span>
-      <span id="l2Sub">Port-A: Peripheral DMA Write / Self-Heal · Port-B: CPU Zero-Contention Read</span>
-    </div>
-    <div class="memory-grid">
-      <div id="sbA" class="sandbox active">
-        <span id="flagA" class="flag-indicator">FLAG: 1 (ACTIVE)</span>
-        <h3 id="sbATitle">🔐 Sandbox A: Primary Driver</h3>
-        <div id="keyA" class="key-tag">Addr: 0x8F4A... | Key: #K92X-77A</div>
-        <p id="sbADesc">Pushed directly from peripheral's onboard Flash ROM via DMA. Locked by dynamic hardware key; zero access to kernel or sibling memory.</p>
-      </div>
-      <div id="sbB" class="sandbox standby">
-        <span id="flagB" class="flag-indicator">FLAG: 1 (STANDBY)</span>
-        <h3 id="sbBTitle">🛡️ Sandbox B: Heterogeneous Hot-Standby</h3>
-        <div id="keyB" class="key-tag">Addr: 0x3C19... | Key: #M41P-09Z</div>
-        <p id="sbBDesc">Aerospace & industrial redundancy. Takes over in <strong>microseconds</strong> if Sandbox A faults—zero downtime on CPU Port-B.</p>
-      </div>
-      <div id="sbAI" class="sandbox standby">
-        <span id="flagAI" class="flag-indicator">FLAG: 1 (AI DIRECT)</span>
-        <h3 id="sbAITitle">🤖 Sandbox C: AI Accelerator (NPU/GPU)</h3>
-        <div id="keyAI" class="key-tag">Addr: 0xE702... | Key: #AI88-X1</div>
-        <p id="sbAIDesc">NPU/GPU streams local AI inference engines & weights from onboard NVM directly into Dual-Port RAM at power-on.</p>
+      <div class="card" id="card-reg">
+        <div class="card-top">
+          <h3 data-i18n="kRegTitle">📋 内存状态沙盘与延迟报错 (Flag Registry)</h3>
+          <span class="flag-pill" id="regFlag">KEYS VERIFIED</span>
+        </div>
+        <p data-i18n="kRegDesc">实时监控外设 Ready 状态位与 128-bit 动态随机密钥（兵符）。仅在应用实际调用硬件时核验权限——<strong>零开机阻塞</strong>；一旦异常立即微秒级熔断密钥并精准弹窗追责，杜绝系统蓝屏。</p>
       </div>
     </div>
   </div>
 
-  <div class="bus-pipe"></div>
-
-  <!-- LAYER 1 -->
-  <div class="arch-layer">
-    <div class="layer-title">
-      <span id="l1Title">LAYER 1 // Autonomous Hardware & Onboard Flash ROM (Port-A DMA)</span>
-      <span id="l1Sub">Zero Host SSD Contention · True Cross-Machine Plug-and-Play</span>
+  <!-- Dual-Track Bus Animation -->
+  <div class="bus-bridge">
+    <div class="bus-pipe pipe-stage1" id="pipe1">
+      <span data-i18n="pipe1Text">🟢 Stage-1 闪电先锋通道 (≤4MB, 0~0.35s 同步抢滩点亮屏幕)</span>
+      <span class="pulse-dot dot-green"></span>
     </div>
-    <div class="hw-grid">
-      <div class="hw-card">
-        <h4 id="hw1Title">⚡ Onboard Hardware Flash ROM</h4>
-        <p id="hw1Desc">90%+ core driver firmware stored inside write-protected peripheral Flash. Supports signed OTA updates.</p>
-        <div class="hw-chip" id="hw1Tag">90%+ Driver On-Chip</div>
+    <div class="bus-pipe pipe-stage2" id="pipe2">
+      <span data-i18n="pipe2Text">🔵 Stage-2 重装主力通道 (Port-A 后台流式推送，Port-B 零感知原子切换)</span>
+      <span class="pulse-dot dot-blue"></span>
+    </div>
+  </div>
+
+  <!-- LAYER 2: Dual-Port RAM & Cryptographic Sandboxes -->
+  <div class="layer">
+    <div class="layer-header">
+      <span class="layer-title" data-i18n="l2Title">LAYER 2 // 双口 RAM 与动态随机密钥防爆沙盒 (Dual-Port RAM Sandboxes)</span>
+      <span class="layer-tag" data-i18n="l2Tag">Port-A: 外设 DMA 写入与自愈 · Port-B: CPU 零冲突执行</span>
+    </div>
+    <div class="grid-3">
+      <div class="card highlight-green" id="sb-a">
+        <div class="card-top">
+          <h3 data-i18n="sbATitle">🔐 沙盒 A：主用驱动与Stage-1/2指针</h3>
+          <span class="flag-pill" id="flag-a">FLAG: 1 (ACTIVE)</span>
+        </div>
+        <div class="meta-line" id="meta-a">Addr: 0x8F4A_0000 | Key: #K92X-77A | Stage: 1+2 READY</div>
+        <p data-i18n="sbADesc">由外设微脑通过 Port-A 直接 DMA 推入。Stage-1 瞬间点亮基础 GUI，Stage-2 就绪后通过原子指针切换满血着色器/算力库，受动态密钥严格隔离。</p>
       </div>
-      <div class="hw-card">
-        <h4 id="hw2Title">🎮 Autonomous GPU / NIC</h4>
-        <p id="hw2Desc">Built-in micro-engine pushes driver from local Flash into RAM in 0.1s—zero host SSD queue.</p>
-        <div class="hw-chip" id="hw2Tag">Cross-Machine Plug & Play</div>
+
+      <div class="card" id="sb-b">
+        <div class="card-top">
+          <h3 data-i18n="sbBTitle">🛡️ 沙盒 B：异构热备预备队</h3>
+          <span class="flag-pill standby" id="flag-b">FLAG: 1 (STANDBY)</span>
+        </div>
+        <div class="meta-line" id="meta-b">Addr: 0x3C19_0000 | Key: #M41P-09Z | Vendor-B Backup</div>
+        <p data-i18n="sbBDesc">航空航天与精密工控专用多厂商热备副本。一旦沙盒 A 遭遇宇宙射线翻转或异常，微内核微秒级熔断 A 密钥并无缝切换路由至沙盒 B，控制环零中断。</p>
       </div>
-      <div class="hw-card">
-        <h4 id="hw3Title">🚀 Aerospace / Industrial</h4>
-        <p id="hw3Desc">Multi-vendor hot standby + background reload from write-protected Flash via Dual-Port RAM Port-A.</p>
-        <div class="hw-chip" id="hw3Tag">Zero Single-Point Failure</div>
+
+      <div class="card highlight-blue" id="sb-c">
+        <div class="card-top">
+          <h3 data-i18n="sbCTitle">🤖 沙盒 C：AI 算力直通区 (NPU/GPU)</h3>
+          <span class="flag-pill stream" id="flag-c">FLAG: 1 (AI DIRECT)</span>
+        </div>
+        <div class="meta-line" id="meta-c">Addr: 0xE702_0000 | Key: #AI88-X1 | RingBuffer: 0x0100</div>
+        <p data-i18n="sbCDesc">Stage-1 预载唤醒词微码，Stage-2 静默流式加载本地大模型权重与张量核函数，通过标准 Ring Buffer 实现开机即唤醒个人 AI 助手。</p>
       </div>
-      <div class="hw-card">
-        <h4 id="hw4Title">🧠 AI NPU Accelerators</h4>
-        <p id="hw4Desc">Bypasses CPU & SSD bottlenecks via direct DMA throughput into Dual-Port RAM.</p>
-        <div class="hw-chip" id="hw4Tag">Zero-Latency AI</div>
+    </div>
+
+    <!-- CSR Register Map -->
+    <div class="csr-box">
+      <div class="csr-title" data-i18n="csrTitle">📊 双口 RAM 沙盒头部 4KB 标准化控制与状态寄存器布局 (AHMA v2.1 CSR Memory Map)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Offset</th>
+            <th>Register / Block</th>
+            <th>Port-A (Device)</th>
+            <th>Port-B (CPU)</th>
+            <th data-i18n="thDesc">v2.1 核心功能定义</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="offset">0x0000_0000</td>
+            <td class="reg">MAGIC_VENDOR_ID</td>
+            <td>RO</td>
+            <td>RO</td>
+            <td data-i18n="r1">AHMA 魔数标识 (0x41484D41) 与外设硬件唯一识别码</td>
+          </tr>
+          <tr>
+            <td class="offset">0x0000_0008</td>
+            <td class="reg">DYNAMIC_SANDBOX_KEY</td>
+            <td>WO (Verify)</td>
+            <td>RW (Issue/Fuse)</td>
+            <td data-i18n="r2">微内核签发的 128-bit 动态随机密钥（兵符，异常时微秒级清零熔断）</td>
+          </tr>
+          <tr>
+            <td class="offset">0x0000_0018</td>
+            <td class="reg">BOOT_FSM_STATUS</td>
+            <td>RW</td>
+            <td>RO</td>
+            <td id="csrFsmCell" style="color:#10b981;font-weight:700;">0x04 (FULL_ACTIVE: Stage-1 & Stage-2 Atomic Switch Complete)</td>
+          </tr>
+          <tr>
+            <td class="offset">0x0000_0040</td>
+            <td class="reg">STAGE1_BYTECODE_PTR</td>
+            <td>WO</td>
+            <td>RO</td>
+            <td data-i18n="r4">Stage-1 跨指令集控制面字节码 (Wasm/eBPF ≤64KB) 与基础微码指针</td>
+          </tr>
+          <tr>
+            <td class="offset">0x0000_0050</td>
+            <td class="reg">STAGE2_IMAGE_PTR</td>
+            <td>WO</td>
+            <td>RO</td>
+            <td data-i18n="r5">Stage-2 完整 3D 渲染管线/AI 算力库指针（后台就绪后原子切换）</td>
+          </tr>
+          <tr>
+            <td class="offset">0x0000_0100</td>
+            <td class="reg">CMD_TX / CPL_RX_RING</td>
+            <td>RW</td>
+            <td>RW</td>
+            <td data-i18n="r6">标准化数据面共享环形队列描述符（实现跨 x86/ARM/RISC-V 物理免驱）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- LAYER 1: Autonomous Hardware -->
+  <div class="layer">
+    <div class="layer-header">
+      <span class="layer-title" data-i18n="l1Title">LAYER 1 // 自主硬件与板载只读 Flash ROM (Port-A 并发 DMA)</span>
+      <span class="layer-tag" data-i18n="l1Tag">零主机硬盘争用 · 硬件级只读锁定 · 跨平台物理免驱</span>
+    </div>
+    <div class="grid-4">
+      <div class="card">
+        <h3 data-i18n="hw1Title">⚡ 板载双分区 Flash ROM</h3>
+        <p data-i18n="hw1Desc">90%+ 核心驱动固化于外设只读保护 Flash，内部强制划分为 <strong>Stage-1 (≤4MB)</strong> 与 <strong>Stage-2 (完整库)</strong>。日常硬件物理写锁定，仅凭微内核加密签名可解锁 OTA 升级。</p>
+      </div>
+      <div class="card">
+        <h3 data-i18n="hw2Title">🎮 自主 GPU / 高速网卡</h3>
+        <p data-i18n="hw2Desc">底层显存训练与温控全由板载微脑自治。通电 15ms 内推入 Stage-1 点亮桌面，随后通过 Port-A 静默补充 Stage-2 着色器，拔插任何主机均免装驱动。</p>
+      </div>
+      <div class="card">
+        <h3 data-i18n="hw3Title">🚀 航空航天与精密工控</h3>
+        <p data-i18n="hw3Desc">遭遇强电磁干扰或单粒子翻转时，外设微脑自动从只读 Flash 通过 Port-A 向新随机地址重载纯净副本，全程不干扰 CPU 在 Port-B 的实时控制。</p>
+      </div>
+      <div class="card">
+        <h3 data-i18n="hw4Title">🧠 AI NPU 算力加速卡</h3>
+        <p data-i18n="hw4Desc">绕过主机 SSD 与 CPU 搬运瓶颈，通电瞬间将轻量化推理引擎推入双口 RAM，实现真正的“零延迟个人 AI 唤醒”。</p>
       </div>
     </div>
   </div>
 
-  <div class="specs-grid">
-    <div class="spec-card">
-      <h4 id="sp1Title">1. Why Onboard Flash ROM Self-Boot Eliminates I/O Contention?</h4>
-      <p id="sp1Desc">In v2.0, 90%+ of driver firmware lives directly in each peripheral's write-protected Flash ROM (only &lt;10% thin OS config stays on host). At power-on, every device pushes its own driver via DMA simultaneously—zero competition for host SSD bandwidth and instant plug-and-play on any new PC.</p>
+  <!-- Architectural Highlights -->
+  <div class="deep-dive">
+    <div class="info-card">
+      <h4 data-i18n="q1Title">1. 为什么“双轨协议”能实现跨 CPU 架构免驱？</h4>
+      <p data-i18n="q1Desc">AHMA v2.1 将控制面抽象为 <64KB 的指令集无关字节码（兼容精简 Wasm/eBPF），将数据面统一为双口 RAM 标准环形队列（Ring Buffer）。同一张显卡无论插在 x86、ARM 还是 RISC-V 主机上，微内核都能直接握手运行。</p>
     </div>
-    <div class="spec-card" style="border-left-color: var(--purple);">
-      <h4 id="sp2Title">2. Dual-Port RAM: Physical Zero-Contention Concurrency</h4>
-      <p id="sp2Desc">While high-speed DDR5/HBM buses handle nanosecond bursts effortlessly, mission-critical sandboxes use <strong>Dual-Port RAM</strong>: Port-A is dedicated to peripheral DMA writes and self-healing reloads, while Port-B serves CPU execution—eliminating bus arbitration delays completely.</p>
+    <div class="info-card">
+      <h4 data-i18n="q2Title">2. 两阶段加载如何死守 0.35 秒开机红线？</h4>
+      <p data-i18n="q2Desc">现代显卡完整驱动动辄数百 MB。AHMA 强制将 ≤4MB 的基础显示与算力引导微码剥离为 Stage-1，通电 15ms 推入内存确保 0.35s 准时亮屏；庞大的 3D 编译器与模型库作为 Stage-2 在后台通过 Port-A 静默加载并原子切换。</p>
     </div>
-    <div class="spec-card" style="border-left-color: var(--red);">
-      <h4 id="sp3Title">3. Dynamic Key Sandboxing & Signed Flash OTA Updates</h4>
-      <p id="sp3Desc">Every boot assigns randomized RAM addresses and unique keys, blocking fixed-address exploits and driver crashes. Peripheral Flash remains hardware write-locked during runtime, unlocking only when the microkernel issues a cryptographically signed OTA update.</p>
-    </div>
-    <div class="spec-card" style="border-left-color: var(--green);">
-      <h4 id="sp4Title">4. Unbreakable Aerospace & Industrial Self-Healing</h4>
-      <p id="sp4Desc">If cosmic-ray bit-flips corrupt primary Sandbox A, the kernel revokes its key in microseconds and switches to standby Sandbox B. Simultaneously, the peripheral reloads a clean driver copy from its onboard Flash ROM via Dual-Port RAM Port-A without interrupting CPU execution.</p>
+    <div class="info-card">
+      <h4 data-i18n="q3Title">3. 双口 RAM 如何实现物理级零总线冲突？</h4>
+      <p data-i18n="q3Desc">传统内存中外设重载驱动会抢占总线导致 CPU 卡顿。双口 RAM 将 Port-A 专供外设 DMA 写入与后台自愈，Port-B 专供 CPU 执行，两条物理通道完全独立，实现真正的零仲裁延迟。</p>
     </div>
   </div>
 </div>
 
 <script>
-  let isCN = false;
+let currentLang = 'zh';
 
-  const i18n = {
-    en: {
-      langBtn: "🌐 切换中文 / Switch to CN",
-      badgeText: "NEXT-GEN COMPUTING ARCHITECTURE // AHMA v2.0",
-      mainTitle: "Autonomous Hardware & Minimalist Microkernel Architecture",
-      subTitle: "On-Device Flash ROM Self-Boot (90%+ Driver Resident) · Dual-Port RAM Zero-Contention · Dynamic Key Sandboxing · Aerospace Fault Tolerance",
-      btnBoot: "⚡ 1. Power-On: Onboard Flash Self-Boot",
-      btnFault: "🔥 2. Fault Injection: Primary Driver Crash",
-      btnHeal: "🛡️ 3. Aerospace Self-Healing via Port-A",
-      statusInit: "✅ SYSTEM ONLINE | Kernel Boot: 0.35s | Zero SSD Contention (Onboard Flash ROM) | Dual-Port RAM Sandboxes Active | All Flags = READY (1)",
-      l3Title: "LAYER 3 // Minimalist Microkernel & Arbiter (Port-B Execution)",
-      l3Sub: "Zero-CPU Driver Copy · Signed OTA Flash Authorization · Lazy Fault Reporting",
-      mkTitle: "🧠 Minimalist Microkernel Core",
-      mkDesc: "80%+ smaller codebase. Strips all 3rd-party drivers. Boots straight to desktop in <strong>&lt;0.35s</strong>. Issues dynamic RAM keys, executes microsecond circuit-breaking, and authorizes signed OTA updates to peripheral Flash ROM.",
-      regTitle: "📋 Memory Flag Registry",
-      regDesc: "Tracks hardware readiness (<code>Flag = 1/0</code>). Verifies keys lazily only on app invocation—<strong>zero boot blocking</strong>, instant vendor accountability on failure.",
-      l2Title: "LAYER 2 // Dual-Port RAM & Cryptographic Key Sandboxes",
-      l2Sub: "Port-A: Peripheral DMA Write / Self-Heal · Port-B: CPU Zero-Contention Read",
-      sbATitle: "🔐 Sandbox A: Primary Driver",
-      sbADesc: "Pushed directly from peripheral's onboard Flash ROM via DMA. Locked by dynamic hardware key; zero access to kernel or sibling memory.",
-      sbBTitle: "🛡️ Sandbox B: Heterogeneous Hot-Standby",
-      sbBDesc: "Aerospace & industrial redundancy. Takes over in <strong>microseconds</strong> if Sandbox A faults—zero downtime on CPU Port-B.",
-      sbAITitle: "🤖 Sandbox C: AI Accelerator (NPU/GPU)",
-      sbAIDesc: "NPU/GPU streams local AI inference engines & weights from onboard NVM directly into Dual-Port RAM at power-on.",
-      l1Title: "LAYER 1 // Autonomous Hardware & Onboard Flash ROM (Port-A DMA)",
-      l1Sub: "Zero Host SSD Contention · True Cross-Machine Plug-and-Play",
-      hw1Title: "⚡ Onboard Hardware Flash ROM",
-      hw1Desc: "90%+ core driver firmware stored inside write-protected peripheral Flash. Supports signed OTA updates.",
-      hw1Tag: "90%+ Driver On-Chip",
-      hw2Title: "🎮 Autonomous GPU / NIC",
-      hw2Desc: "Built-in micro-engine pushes driver from local Flash into RAM in 0.1s—zero host SSD queue.",
-      hw2Tag: "Cross-Machine Plug & Play",
-      hw3Title: "🚀 Aerospace / Industrial",
-      hw3Desc: "Multi-vendor hot standby + background reload from write-protected Flash via Dual-Port RAM Port-A.",
-      hw3Tag: "Zero Single-Point Failure",
-      hw4Title: "🧠 AI NPU Accelerators",
-      hw4Desc: "Bypasses CPU & SSD bottlenecks via direct DMA throughput into Dual-Port RAM.",
-      hw4Tag: "Zero-Latency AI",
-      sp1Title: "1. Why Onboard Flash ROM Self-Boot Eliminates I/O Contention?",
-      sp1Desc: "In v2.0, 90%+ of driver firmware lives directly in each peripheral's write-protected Flash ROM (only &lt;10% thin OS config stays on host). At power-on, every device pushes its own driver via DMA simultaneously—zero competition for host SSD bandwidth and instant plug-and-play on any new PC.",
-      sp2Title: "2. Dual-Port RAM: Physical Zero-Contention Concurrency",
-      sp2Desc: "While high-speed DDR5/HBM buses handle nanosecond bursts effortlessly, mission-critical sandboxes use <strong>Dual-Port RAM</strong>: Port-A is dedicated to peripheral DMA writes and self-healing reloads, while Port-B serves CPU execution—eliminating bus arbitration delays completely.",
-      sp3Title: "3. Dynamic Key Sandboxing & Signed Flash OTA Updates",
-      sp3Desc: "Every boot assigns randomized RAM addresses and unique keys, blocking fixed-address exploits and driver crashes. Peripheral Flash remains hardware write-locked during runtime, unlocking only when the microkernel issues a cryptographically signed OTA update.",
-      sp4Title: "4. Unbreakable Aerospace & Industrial Self-Healing",
-      sp4Desc: "If cosmic-ray bit-flips corrupt primary Sandbox A, the kernel revokes its key in microseconds and switches to standby Sandbox B. Simultaneously, the peripheral reloads a clean driver copy from its onboard Flash ROM via Dual-Port RAM Port-A without interrupting CPU execution."
-    },
-    cn: {
-      langBtn: "🌐 Switch to EN / 切换英文",
-      badgeText: "下一代计算底层架构 // AHMA v2.0 规范",
-      mainTitle: "自主硬件与极简微内核系统架构原理图",
-      subTitle: "外设板载 Flash ROM 自举（90%+驱动驻留本地）· 双口 RAM 零总线争用 · 动态随机密钥沙盒 · 航天级零崩溃容错",
-      btnBoot: "⚡ 1. 模拟通电：板载 Flash 自主秒开",
-      btnFault: "🔥 2. 模拟极端故障：主驱动 A 崩溃熔断",
-      btnHeal: "🛡️ 3. 模拟航天自愈：双口 RAM Port-A 后台重载",
-      statusInit: "✅ 系统在线 | 内核启动：0.35秒 | 零硬盘争用（板载 Flash 自举）| 双口 RAM 密钥沙盒已锁定 | 所有标志位 Flag = READY (1)",
-      l3Title: "LAYER 3 // 极简微内核与状态仲裁层（双口 RAM Port-B 执行端）",
-      l3Sub: "CPU 零干预驱动搬运 · 加密签名 OTA 刷写外设 Flash · 惰性调用精准追责",
-      mkTitle: "🧠 极简微内核核心 (Microkernel Core)",
-      mkDesc: "代码量缩减 80% 以上，彻底剥离第三方驱动。通电后 <strong>&lt;0.35秒</strong> 瞬间进桌面。仅负责分配动态随机内存、签发硬件密钥、微秒级熔断以及授权安全刷写外设 Flash ROM。",
-      regTitle: "📋 内存状态标志注册表 (Flag Registry)",
-      regDesc: "实时记录硬件就绪状态（<code>Flag = 1/0</code>）。仅在软件实际调用硬件时核验密钥——<strong>开机零阻塞</strong>，故障即精准点名报错。",
-      l2Title: "LAYER 2 // 双口 RAM（Dual-Port RAM）与动态密钥隔离沙盒",
-      l2Sub: "Port-A：外设 DMA 写入/自愈专用端口 · Port-B：CPU 零争用高速读取端口",
-      sbATitle: "🔐 沙盒 A：主驱动实例",
-      sbADesc: "由外设微脑直接从自身板载 Flash ROM 通过 DMA 推入内存。受动态随机密钥死锁，无权触碰内核及其他软件内存。",
-      sbBTitle: "🛡️ 沙盒 B：异构热备驱动（厂商B/版本2）",
-      sbBDesc: "适用于航空航天与工业流水线。一旦沙盒 A 熔断，<strong>微秒级无缝接管</strong>，CPU 在 Port-B 的执行零中断。",
-      sbAITitle: "🤖 沙盒 C：AI 算力与模型直通区（NPU/GPU）",
-      sbAIDesc: "AI 加速卡通电瞬间从板载存储将本地推理引擎与模型权重直推入双口 RAM，开机即唤醒个人 AI 助手。",
-      l1Title: "LAYER 1 // 自主感知硬件与板载 Flash ROM 层（Port-A DMA 写入端）",
-      l1Sub: "零主机硬盘争用 · 真正跨电脑免驱即插即用",
-      hw1Title: "⚡ 外设板载硬件 Flash ROM",
-      hw1Desc: "90%+ 核心驱动固件驻留硬件只读保护 Flash 中。系统更新时经微内核加密签名授权安全刷写。",
-      hw1Tag: "90%+ 驱动片上驻留",
-      hw2Title: "🎮 自主显卡 / 网卡",
-      hw2Desc: "内置微脑通电 0.1s 直接从本地 Flash 将驱动推入内存，不抢占主机 SSD 通道，换机插上即用。",
-      hw2Tag: "跨机免驱即插即用",
-      hw3Title: "🚀 航天飞控 / 工业传感器",
-      hw3Desc: "多厂商驱动热备驻留 + 遭遇辐射翻转时通过双口 RAM Port-A 从本地只读 Flash 后台重载自愈。",
-      hw3Tag: "零单点故障容错",
-      hw4Title: "🧠 AI 专用算力卡 (NPU)",
-      hw4Desc: "绕过 CPU 与硬盘瓶颈，通过高速 DMA 直接向双口 RAM 吞吐海量模型数据。",
-      hw4Tag: "零延迟唤醒本地 AI",
-      sp1Title: "1. 为什么“外设板载 Flash ROM 自举”能彻底消灭 I/O 争用？",
-      sp1Desc: "在 v2.0 架构中，90% 以上的核心驱动直接驻留在外设自身的硬件只读保护 Flash ROM 中（主机侧仅留不到 10% 的极薄系统配置接口）。通电瞬间，各外设独立通过 DMA 并发推入内存，完全不抢占主机硬盘带宽，换任何新电脑都能零依赖即插即用。",
-      sp2Title: "2. 双口 RAM（Dual-Port RAM）：物理级零总线冲突",
-      sp2Desc: "现代高速内存总线已足以在纳秒级无感吞吐并发数据；而在航天、工控及大模型场景下，进一步采用<strong>双口 RAM</strong>：Port-A 专供外设 DMA 写入与自愈重载，Port-B 专供 CPU 执行读取，彻底消灭总线仲裁延时。",
-      sp3Title: "3. 动态随机密钥沙盒与受控安全刷写（OTA）",
-      sp3Desc: "每次开机动态分配随机内存地址与硬件密钥，彻底防堵固定地址攻击与驱动蓝屏。外设板载 Flash 运行时处于硬件只读锁死状态，仅在微内核下发加密签名指令时才临时解锁更新驱动。",
-      sp4Title: "4. 航天器与工业流水线的“无感后台自愈”",
-      sp4Desc: "当宇宙射线或强电磁干扰导致主沙盒 A 出错时，内核微秒级熔断其密钥并切换至热备沙盒 B；同时外设微脑从板载只读 Flash 通过双口 RAM 的 Port-A 通道向新随机地址重载纯净驱动，全程零干扰 CPU 在 Port-B 的正常运行。"
+const i18n = {
+  zh: {
+    badge: "NEXT-GEN COMPUTING ARCHITECTURE // AHMA v2.1",
+    title: "自主硬件与极简微内核系统架构 (AHMA v2.1)",
+    subtitle: "板载 Flash 自举 (90%+驱动驻留) · 跨指令集免驱协议 · 两阶段亚秒级自举 (Stage-1/Stage-2) · 双口 RAM 零争用 · 航空级容错",
+    langBtn: "🌐 Switch to English",
+    btnBoot: "1. 通电自举：Stage-1 闪电先锋 (<0.35s)",
+    btnStage2: "2. 异步增援：Stage-2 后台无感满血",
+    btnFault: "3. 故障注入：主驱动异常与微秒级熔断",
+    btnHeal: "4. 航天级自愈：Port-A 静默重载恢复",
+    l3Title: "LAYER 3 // 极简微内核与安全仲裁层 (Port-B CPU 零争用执行)",
+    l3Tag: "ISA-Agnostic (x86 / ARM / RISC-V) · 动态兵符签发 · OTA 签名授权",
+    kCoreTitle: "🧠 极简微内核核心 (Minimalist Microkernel)",
+    kCoreDesc: "剥离 70%+ 第三方驱动包袱，代码量锐减。通电 0.35 秒直接升帐，通过统一环形队列 (Ring Buffer) 调度硬件，在 <5ms 内完成 Stage-1 控制面字节码 (Wasm/eBPF) 验签，并支持加密签名授权刷写外设 Flash OTA。",
+    kRegTitle: "📋 内存状态沙盘与延迟报错 (Flag Registry)",
+    kRegDesc: "实时监控外设 Ready 状态位与 128-bit 动态随机密钥（兵符）。仅在应用实际调用硬件时核验权限——<strong>零开机阻塞</strong>；一旦异常立即微秒级熔断密钥并精准弹窗追责，杜绝系统蓝屏。",
+    pipe1Text: "🟢 Stage-1 闪电先锋通道 (≤4MB, 0~0.35s 同步抢滩点亮屏幕)",
+    pipe2Text: "🔵 Stage-2 重装主力通道 (Port-A 后台流式推送，Port-B 零感知原子切换)",
+    l2Title: "LAYER 2 // 双口 RAM 与动态随机密钥防爆沙盒 (Dual-Port RAM Sandboxes)",
+    l2Tag: "Port-A: 外设 DMA 写入与自愈 · Port-B: CPU 零冲突执行",
+    sbATitle: "🔐 沙盒 A：主用驱动与Stage-1/2指针",
+    sbADesc: "由外设微脑通过 Port-A 直接 DMA 推入。Stage-1 瞬间点亮基础 GUI，Stage-2 就绪后通过原子指针切换满血着色器/算力库，受动态密钥严格隔离。",
+    sbBTitle: "🛡️ 沙盒 B：异构热备预备队",
+    sbBDesc: "航空航天与精密工控专用多厂商热备副本。一旦沙盒 A 遭遇宇宙射线翻转或异常，微内核微秒级熔断 A 密钥并无缝切换路由至沙盒 B，控制环零中断。",
+    sbCTitle: "🤖 沙盒 C：AI 算力直通区 (NPU/GPU)",
+    sbCDesc: "Stage-1 预载唤醒词微码，Stage-2 静默流式加载本地大模型权重与张量核函数，通过标准 Ring Buffer 实现开机即唤醒个人 AI 助手。",
+    csrTitle: "📊 双口 RAM 沙盒头部 4KB 标准化控制与状态寄存器布局 (AHMA v2.1 CSR Memory Map)",
+    thDesc: "v2.1 核心功能定义",
+    r1: "AHMA 魔数标识 (0x41484D41) 与外设硬件唯一识别码",
+    r2: "微内核签发的 128-bit 动态随机密钥（兵符，异常时微秒级清零熔断）",
+    r4: "Stage-1 跨指令集控制面字节码 (Wasm/eBPF ≤64KB) 与基础微码指针",
+    r5: "Stage-2 完整 3D 渲染管线/AI 算力库指针（后台就绪后原子切换）",
+    r6: "标准化数据面共享环形队列描述符（实现跨 x86/ARM/RISC-V 物理免驱）",
+    l1Title: "LAYER 1 // 自主硬件与板载只读 Flash ROM (Port-A 并发 DMA)",
+    l1Tag: "零主机硬盘争用 · 硬件级只读锁定 · 跨平台物理免驱",
+    hw1Title: "⚡ 板载双分区 Flash ROM",
+    hw1Desc: "90%+ 核心驱动固化于外设只读保护 Flash，内部强制划分为 <strong>Stage-1 (≤4MB)</strong> 与 <strong>Stage-2 (完整库)</strong>。日常硬件物理写锁定，仅凭微内核加密签名可解锁 OTA 升级。",
+    hw2Title: "🎮 自主 GPU / 高速网卡",
+    hw2Desc: "底层显存训练与温控全由板载微脑自治。通电 15ms 内推入 Stage-1 点亮桌面，随后通过 Port-A 静默补充 Stage-2 着色器，拔插任何主机均免装驱动。",
+    hw3Title: "🚀 航空航天与精密工控",
+    hw3Desc: "遭遇强电磁干扰或单粒子翻转时，外设微脑自动从只读 Flash 通过 Port-A 向新随机地址重载纯净副本，全程不干扰 CPU 在 Port-B 的实时控制。",
+    hw4Title: "🧠 AI NPU 算力加速卡",
+    hw4Desc: "绕过主机 SSD 与 CPU 搬运瓶颈，通电瞬间将轻量化推理引擎推入双口 RAM，实现真正的“零延迟个人 AI 唤醒”。",
+    q1Title: "1. 为什么“双轨协议”能实现跨 CPU 架构免驱？",
+    q1Desc: "AHMA v2.1 将控制面抽象为 <64KB 的指令集无关字节码（兼容精简 Wasm/eBPF），将数据面统一为双口 RAM 标准环形队列（Ring Buffer）。同一张显卡无论插在 x86、ARM 还是 RISC-V 主机上，微内核都能直接握手运行。",
+    q2Title: "2. 两阶段加载如何死守 0.35 秒开机红线？",
+    q2Desc: "现代显卡完整驱动动辄数百 MB。AHMA 强制将 ≤4MB 的基础显示与算力引导微码剥离为 Stage-1，通电 15ms 推入内存确保 0.35s 准时亮屏；庞大的 3D 编译器与模型库作为 Stage-2 在后台通过 Port-A 静默加载并原子切换。",
+    q3Title: "3. 双口 RAM 如何实现物理级零总线冲突？",
+    q3Desc: "传统内存中外设重载驱动会抢占总线导致 CPU 卡顿。双口 RAM 将 Port-A 专供外设 DMA 写入与后台自愈，Port-B 专供 CPU 执行，两条物理通道完全独立，实现真正的零仲裁延迟。"
+  },
+  en: {
+    badge: "NEXT-GEN COMPUTING ARCHITECTURE // AHMA v2.1",
+    title: "Autonomous Hardware & Minimalist Microkernel Architecture (AHMA v2.1)",
+    subtitle: "On-Device Flash Self-Boot (90%+ Driver Resident) · ISA-Agnostic Dual-Track Protocol · Two-Stage Sub-Second Boot · Dual-Port RAM Zero-Contention",
+    langBtn: "🌐 切换中文 / Switch to CN",
+    btnBoot: "1. Power-On: Stage-1 Vanguard (<0.35s)",
+    btnStage2: "2. Async Stream: Stage-2 Zero-Stutter Full Active",
+    btnFault: "3. Fault Injection: Microsecond Key Circuit-Breaker",
+    btnHeal: "4. Aerospace Self-Heal: Port-A Silent Reload",
+    l3Title: "LAYER 3 // Minimalist Microkernel & Arbiter (Port-B Zero-Contention Execution)",
+    l3Tag: "ISA-Agnostic (x86 / ARM / RISC-V) · Dynamic Key Issuance · Signed OTA Flash",
+    kCoreTitle: "🧠 Minimalist Microkernel Core",
+    kCoreDesc: "Strips 70%+ driver bloat. Takes command in <0.35s, schedules hardware via Unified Ring Buffers, verifies Stage-1 control bytecode (Wasm/eBPF) in <5ms, and authorizes signed OTA updates to peripheral Flash ROM.",
+    kRegTitle: "📋 Memory Flag Registry & Lazy Reporting",
+    kRegDesc: "Tracks peripheral Ready flags and 128-bit dynamic keys. Verifies permissions lazily only on app invocation—<strong>zero boot blocking</strong>; revokes keys in microseconds upon fault with exact vendor accountability.",
+    pipe1Text: "🟢 Stage-1 Vanguard Pipe (≤4MB, 0~0.35s Sync DMA for Instant GUI)",
+    pipe2Text: "🔵 Stage-2 Main Force Pipe (Port-A Background Stream, Port-B Atomic Switch)",
+    l2Title: "LAYER 2 // Dual-Port RAM & Cryptographic Key Sandboxes",
+    l2Tag: "Port-A: Peripheral DMA Write / Self-Heal · Port-B: CPU Zero-Contention Read",
+    sbATitle: "🔐 Sandbox A: Primary Driver & Stage-1/2 Pointers",
+    sbADesc: "Pushed directly from peripheral Flash via Port-A DMA. Stage-1 lights up GUI in 0.35s; Stage-2 atomically switches in full 3D/compute libraries under strict dynamic key isolation.",
+    sbBTitle: "🛡️ Sandbox B: Heterogeneous Hot-Standby",
+    sbBDesc: "Multi-vendor hot backup for aerospace & industrial control. Takes over in microseconds if Sandbox A suffers bit-flips or crashes—zero downtime on CPU Port-B.",
+    sbCTitle: "🤖 Sandbox C: AI Accelerator Direct (NPU/GPU)",
+    sbCDesc: "Stage-1 preloads wake-word microcode; Stage-2 streams local LLM weights & tensor kernels silently via Port-A for zero-latency personal AI awakening.",
+    csrTitle: "📊 Dual-Port RAM Header 4KB Standardized Control & Status Register Map (AHMA v2.1 CSR)",
+    thDesc: "v2.1 Functional Specification",
+    r1: "AHMA Magic Signature (0x41484D41) & Unique Peripheral Hardware ID",
+    r2: "128-bit Dynamic Ephemeral Key issued by Microkernel (zeroed in µs on fault)",
+    r4: "Stage-1 ISA-Agnostic Control Bytecode (Wasm/eBPF ≤64KB) & Base Microcode Pointer",
+    r5: "Stage-2 Full 3D Shader / AI Compute Library Pointer (atomic switch upon ready)",
+    r6: "Standardized Data-Plane Shared Ring Buffer Descriptors (x86/ARM/RISC-V driverless)",
+    l1Title: "LAYER 1 // Autonomous Hardware & Write-Protected Flash ROM (Port-A DMA)",
+    l1Tag: "Zero Host SSD Contention · Hardware Write-Lock · Cross-ISA Plug & Play",
+    hw1Title: "⚡ Dual-Partition Onboard Flash",
+    hw1Desc: "90%+ core driver stored in write-protected Flash, partitioned into <strong>Stage-1 (≤4MB)</strong> and <strong>Stage-2 (Full Libs)</strong>. Hardware locked at runtime; unlocked only via signed OTA.",
+    hw2Title: "🎮 Autonomous GPU / High-Speed NIC",
+    hw2Desc: "Onboard micro-engine handles VRAM training & fan curves locally. Pushes Stage-1 in 15ms, streams Stage-2 silently via Port-A—true plug-and-play on any host.",
+    hw3Title: "🚀 Aerospace & Industrial Control",
+    hw3Desc: "Upon EMI or cosmic-ray SEU, peripheral micro-engine reloads clean firmware from read-only Flash into a new randomized address via Port-A without disturbing Port-B.",
+    hw4Title: "🧠 AI NPU Accelerators",
+    hw4Desc: "Bypasses host SSD and CPU copy bottlenecks via direct DMA into Dual-Port RAM for instant AI inference readiness.",
+    q1Title: "1. How Does Dual-Track Protocol Achieve Cross-ISA Driverless Boot?",
+    q1Desc: "AHMA v2.1 abstracts control logic into <64KB ISA-agnostic bytecode (Wasm/eBPF) and standardizes high-speed data via Dual-Port RAM Ring Buffers—working natively across x86, ARM, and RISC-V.",
+    q2Title: "2. How Does Two-Stage Boot Guarantee the 0.35s Deadline?",
+    q2Desc: "Modern GPU drivers exceed hundreds of megabytes. Stage-1 isolates ≤4MB of essential display/boot microcode (pushed in <15ms for 0.35s boot), while Stage-2 streams heavy compilers/models silently via Port-A.",
+    q3Title: "3. Why Dual-Port RAM Eliminates Bus Contention?",
+    q3Desc: "Port-A is physically dedicated to peripheral DMA writes and self-healing reloads, while Port-B serves CPU execution—eliminating bus arbitration stalls completely."
+  }
+};
+
+let currentMode = 'boot';
+
+function toggleLang() {
+  currentLang = currentLang === 'zh' ? 'en' : 'zh';
+  document.getElementById('langBtn').innerText = i18n[currentLang].langBtn;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (i18n[currentLang][key]) {
+      el.innerHTML = i18n[currentLang][key];
     }
-  };
+  });
+  simMode(currentMode);
+}
 
-  function toggleLang() {
-    isCN = !isCN;
-    const t = isCN ? i18n.cn : i18n.en;
-    for (const key in t) {
-      const el = document.getElementById(key);
-      if (el) el.innerHTML = t[key];
-    }
-    document.getElementById('statusBanner').innerText = t.statusInit;
+function simMode(mode) {
+  currentMode = mode;
+  ['btn-boot', 'btn-stage2', 'btn-fault', 'btn-heal'].forEach(id => {
+    document.getElementById(id).classList.remove('active');
+  });
+  const bar = document.getElementById('statusBar');
+  const statusText = document.getElementById('statusText');
+  const fsmBadge = document.getElementById('fsmBadge');
+  const csrFsm = document.getElementById('csrFsmCell');
+
+  const sbA = document.getElementById('sb-a');
+  const sbB = document.getElementById('sb-b');
+  const flagA = document.getElementById('flag-a');
+  const flagB = document.getElementById('flag-b');
+  const metaA = document.getElementById('meta-a');
+  const metaB = document.getElementById('meta-b');
+
+  bar.className = 'status-bar';
+  sbA.className = 'card';
+  sbB.className = 'card';
+
+  if (mode === 'boot') {
+    document.getElementById('btn-boot').classList.add('active');
+    sbA.classList.add('highlight-green');
+    flagA.className = 'flag-pill';
+    flagA.innerText = 'FLAG: 1 (STAGE-1 READY)';
+    metaA.innerText = 'Addr: 0x8F4A_0000 | Key: #K92X-77A | Stage-1 (3.2MB) Loaded in 12ms';
+    flagB.className = 'flag-pill standby';
+    flagB.innerText = 'FLAG: 1 (STANDBY)';
+    metaB.innerText = 'Addr: 0x3C19_0000 | Key: #M41P-09Z | Vendor-B Hot Standby';
+    fsmBadge.innerText = 'FSM: 0x02 STAGE1_READY (0.35s)';
+    csrFsm.style.color = '#10b981';
+    csrFsm.innerText = '0x02 (STAGE1_READY: Base GUI & RingBuffer Active at 0.35s)';
+    statusText.innerText = currentLang === 'zh'
+      ? '⚡ STAGE-1 闪电先锋就绪 | 开机耗时: 0.35s | 3.2MB 基础微码与字节码验签通过 | 桌面瞬间点亮'
+      : '⚡ STAGE-1 VANGUARD ONLINE | Boot: 0.35s | 3.2MB Base Microcode & Bytecode Verified | Desktop Live';
+  } else if (mode === 'stage2') {
+    document.getElementById('btn-stage2').classList.add('active');
+    bar.classList.add('streaming');
+    sbA.classList.add('highlight-blue');
+    flagA.className = 'flag-pill stream';
+    flagA.innerText = 'FLAG: 1 (FULL_ACTIVE)';
+    metaA.innerText = 'Addr: 0x8F4A_0000 | Key: #K92X-77A | Stage-2 (240MB) Atomic Switch OK';
+    fsmBadge.innerText = 'FSM: 0x04 FULL_ACTIVE';
+    csrFsm.style.color = '#3b82f6';
+    csrFsm.innerText = '0x04 (FULL_ACTIVE: Stage-2 3D/AI Libraries Atomically Switched via Port-A)';
+    statusText.innerText = currentLang === 'zh'
+      ? '🌊 STAGE-2 重装主力合拢 | Port-A 后台静默流式推送 240MB 完整渲染/AI库 | 原子指针零黑屏切换完成'
+      : '🌊 STAGE-2 MAIN FORCE MERGED | 240MB Full Shader/AI Libs Streamed via Port-A | Zero-Stutter Atomic Switch';
+  } else if (mode === 'fault') {
+    document.getElementById('btn-fault').classList.add('active');
+    bar.classList.add('alert');
+    sbA.classList.add('highlight-red');
+    sbB.classList.add('highlight-green');
+    flagA.className = 'flag-pill fault';
+    flagA.innerText = 'FLAG: 0 (FUSED / REVOKED)';
+    metaA.innerText = 'Addr: 0x8F4A_0000 | Key: 0x0000 (REVOKED) | Fault Code: 0xE04_SEU';
+    flagB.className = 'flag-pill';
+    flagB.innerText = 'FLAG: 1 (ACTIVE FAILOVER)';
+    metaB.innerText = 'Addr: 0x3C19_0000 | Key: #M41P-09Z | Took Over in 1.8µs!';
+    fsmBadge.innerText = 'FSM: 0x05 FUSED_ISOLATED';
+    csrFsm.style.color = '#ef4444';
+    csrFsm.innerText = '0x05 (FUSED_ISOLATED: Sandbox A Key Revoked in 1.8µs, Routed to Sandbox B)';
+    statusText.innerText = currentLang === 'zh'
+      ? '🔥 检测到沙盒 A 异常 | 微内核 1.8 微秒熔断兵符并精准追责 | 沙盒 B 异构热备无缝接管，系统零卡顿！'
+      : '🔥 SANDBOX A FAULT DETECTED | Key Revoked in 1.8µs | Sandbox B Hot-Standby Took Over Seamlessly!';
+  } else if (mode === 'heal') {
+    document.getElementById('btn-heal').classList.add('active');
+    sbA.classList.add('highlight-green');
+    sbB.classList.add('highlight-green');
+    flagA.className = 'flag-pill';
+    flagA.innerText = 'FLAG: 1 (HEALED @ NEW ADDR)';
+    metaA.innerText = 'Addr: 0x9D82_0000 (Randomized) | New Key: #R77V-31B | Reloaded from ROM';
+    flagB.className = 'flag-pill standby';
+    flagB.innerText = 'FLAG: 1 (STANDBY RESTORED)';
+    metaB.innerText = 'Addr: 0x3C19_0000 | Key: #M41P-09Z | Redundancy 100% Restored';
+    fsmBadge.innerText = 'FSM: 0x04 HEALED & ACTIVE';
+    csrFsm.style.color = '#10b981';
+    csrFsm.innerText = '0x04 (FULL_ACTIVE: Clean Copy Reloaded via Port-A to 0x9D82_0000, Zero Port-B Stall)';
+    statusText.innerText = currentLang === 'zh'
+      ? '🛡️ 航天级后台自愈完成 | 外设微脑通过 Port-A 从只读 Flash 重载纯净驱动至新随机地址 | 冗余度 100% 恢复'
+      : '🛡️ AEROSPACE SELF-HEALING COMPLETE | Clean Image Reloaded via Port-A to New Randomized RAM | 100% Redundancy';
   }
-
-  function simulateBoot() {
-    const banner = document.getElementById('statusBanner');
-    banner.style.borderColor = '#00f0ff';
-    banner.style.color = '#00f0ff';
-    banner.style.background = 'rgba(0, 240, 255, 0.1)';
-    banner.innerText = isCN 
-      ? '⚡ 正在通电：各外设从板载 Flash ROM 通过 DMA 并发推入双口 RAM 沙盒（零硬盘争用）...' 
-      : '⚡ POWER-ON: Peripherals streaming drivers from Onboard Flash ROM into Dual-Port RAM (Zero SSD Contention)...';
-    
-    setTimeout(() => {
-      resetSandboxes();
-      const randHex1 = '0x' + Math.floor(4096 + Math.random()*60000).toString(16).toUpperCase() + '...';
-      const randHex2 = '0x' + Math.floor(4096 + Math.random()*60000).toString(16).toUpperCase() + '...';
-      const randHex3 = '0x' + Math.floor(4096 + Math.random()*60000).toString(16).toUpperCase() + '...';
-      const randKey1 = '#K' + Math.floor(100 + Math.random()*900) + '-X' + Math.floor(10 + Math.random()*89);
-      const randKey2 = '#M' + Math.floor(100 + Math.random()*900) + '-Z' + Math.floor(10 + Math.random()*89);
-      const randKey3 = '#AI' + Math.floor(10 + Math.random()*89) + '-X' + Math.floor(1 + Math.random()*9);
-      
-      document.getElementById('keyA').innerText = `Addr: ${randHex1} | Key: ${randKey1}`;
-      document.getElementById('keyB').innerText = `Addr: ${randHex2} | Key: ${randKey2}`;
-      document.getElementById('keyAI').innerText = `Addr: ${randHex3} | Key: ${randKey3}`;
-      
-      banner.style.borderColor = '#10b981';
-      banner.style.color = '#10b981';
-      banner.style.background = 'rgba(16, 185, 129, 0.1)';
-      banner.innerText = isCN
-        ? '✅ 秒开完成 (0.35s)！已从外设板载 Flash 完成零争用自举并分配全新随机密钥，所有 Flag = READY (1)'
-        : '✅ INSTANT BOOT COMPLETE (0.35s)! Zero-contention Onboard Flash self-boot & fresh random keys active. Flags = READY (1)';
-    }, 550);
-  }
-
-  function simulateFault() {
-    const sbA = document.getElementById('sbA');
-    const sbB = document.getElementById('sbB');
-    const flagA = document.getElementById('flagA');
-    const flagB = document.getElementById('flagB');
-    const banner = document.getElementById('statusBanner');
-
-    sbA.className = 'sandbox crashed';
-    flagA.innerText = isCN ? 'FLAG: 0 (异常熔断·密钥销毁)' : 'FLAG: 0 (REVOKED)';
-
-    sbB.className = 'sandbox active';
-    flagB.innerText = isCN ? 'FLAG: 1 (微秒级接管·主用)' : 'FLAG: 1 (FAILOVER ACTIVE)';
-
-    banner.style.borderColor = '#f59e0b';
-    banner.style.color = '#f59e0b';
-    banner.style.background = 'rgba(245, 158, 11, 0.12)';
-    banner.innerText = isCN
-      ? '⚠️ 故障隔离：检测到【沙盒 A 主驱动】异常！内核微秒级熔断其密钥并无缝切换至【沙盒 B 热备驱动】，系统零崩溃！'
-      : '⚠️ FAULT CONTAINED: Sandbox A anomaly isolated! Key revoked in microseconds; seamless failover to Sandbox B active!';
-  }
-
-  function simulateHeal() {
-    const banner = document.getElementById('statusBanner');
-    banner.style.borderColor = '#8b5cf6';
-    banner.style.color = '#8b5cf6';
-    banner.innerText = isCN
-      ? '🔄 正在自愈：外设微脑正从硬件只读保护的板载 Flash ROM，通过双口 RAM Port-A 向新地址重载纯净驱动...'
-      : '🔄 SELF-HEALING: Peripheral micro-engine reloading clean driver from write-protected Onboard Flash via Dual-Port RAM Port-A...';
-
-    setTimeout(() => {
-      resetSandboxes();
-      const randHex = '0x' + Math.floor(4096 + Math.random()*60000).toString(16).toUpperCase() + '...';
-      const randKey = '#H' + Math.floor(100 + Math.random()*900) + '-NEW';
-      document.getElementById('keyA').innerText = `Addr: ${randHex} | Key: ${randKey}`;
-      
-      banner.style.borderColor = '#10b981';
-      banner.style.color = '#10b981';
-      banner.style.background = 'rgba(16, 185, 129, 0.1)';
-      banner.innerText = isCN
-        ? '🛡️ 自愈完成！沙盒 A 已通过 Port-A 满血复活并分配新密钥，CPU 在 Port-B 全程零中断，多重热备已恢复 100% 安全！'
-        : '🛡️ SELF-HEALING COMPLETE! Sandbox A restored via Port-A with fresh key (zero Port-B CPU interruption). 100% redundancy active!';
-    }, 650);
-  }
-
-  function resetSandboxes() {
-    document.getElementById('sbA').className = 'sandbox active';
-    document.getElementById('flagA').innerText = isCN ? 'FLAG: 1 (主用运行中)' : 'FLAG: 1 (ACTIVE)';
-    document.getElementById('sbB').className = 'sandbox standby';
-    document.getElementById('flagB').innerText = isCN ? 'FLAG: 1 (异构热备就绪)' : 'FLAG: 1 (STANDBY)';
-  }
+}
 </script>
-
 </body>
 </html>
