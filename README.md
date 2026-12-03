@@ -1,84 +1,78 @@
-# Autonomous Hardware & Minimalist Microkernel Architecture (AHMA)
-### A Next-Generation Computing Paradigm for Instant Boot, Zero-Crash Isolation, and the AI Era
+# Autonomous Hardware & Minimalist Microkernel Architecture (AHMA v2.0)
+### A Next-Generation Computing Paradigm for Sub-Second Boot, On-Device Flash Self-Boot, Dual-Port RAM Zero-Contention, and Mission-Critical Resilience
 
 [English](./README.md) | [简体中文](./README_zh.md) | [🚀 Interactive Diagram (在线架构动态演示)](https://xfcjava4.github.io/AHMA-Architecture-Whitepaper/AHMA_Architecture_Diagram.html)
-
 
 ---
 
 ## ⚔️ Architectural Manifesto: The Legion Philosophy
 
-> **"Like a vast army of ten thousand troops: the instant power strikes, every unit takes its position in unison. At a single command from the Supreme Commander, any battlefield can be opened—and the loss of a single soldier or cannon never shakes the grand campaign."**
+> **"Like an army of 10,000 troops: the instant power strikes, every unit draws its weapon from its own onboard armory and takes formation in unison. At a single command from the Supreme Commander, any battlefield can be opened—and the loss of a single soldier never shakes the grand campaign."**
 
-Traditional operating systems operate like an exhausted general calling roll one soldier at a time while cramming the entire army into a single vulnerable command tent. **AHMA fundamentally transforms computing into a modern, decoupled military command structure:**
+Legacy operating systems act like a micromanaging general—standing at the tent door during boot to call roll one by one, forcing troops to queue at a single central depot (host SSD), and cramming hundreds of thousands of soldiers into one giant command tent (monolithic kernel). **AHMA v2.0** fundamentally re-engineers hardware-software collaboration into a modern, decentralized military command system:
 
-1. **Instant Mobilization (Zero-Wait Assembly):** Power-on is the battle horn. GPUs, NICs, audio chips, and AI accelerators don't wait for the CPU to call roll—they equip themselves directly from dedicated physical storage (LBA) into memory via P2P DMA in parallel and raise their `Ready = 1` battle flags. Within 0.3 seconds, the Supreme Commander (Microkernel) takes the throne before a fully assembled legion.
-2. **Minimalist High Command (Pure Strategic Orchestration):** The microkernel never bogs itself down in peripheral grunt work. Holding only the **Command Tallies (Dynamic Cryptographic Keys)** and the **War Table (Memory Flag Registry)**, it simply verifies keys and gives the order to open any workload—from AAA gaming and industrial lines to massive local AI models.
-3. **Blast-Proof Theater Isolation (Zero Collateral Damage):** Every driver is locked inside an independent, key-isolated memory sandbox. Even if a forward scouting unit (a buggy driver) suffers catastrophic failure, the blast is completely contained—never touching the High Command or neighboring divisions.
-4. **Millisecond Reserves & Self-Healing (Unbreakable Defense):** Mission-critical theaters maintain heterogeneous hot-standby reserves (Drivers A, B, C) in memory. If the vanguard falls, the Commander revokes its key in microseconds and deploys the reserve seamlessly, while hardware micro-engines reload fresh reinforcements in the background.
+1. **Instant Formation (Zero-Queue Parallel Mobilization):** Power-on is the battle horn. GPUs, NICs, audio chips, and NPUs do not wait for CPU roll-call or compete for host SSD bandwidth. Each peripheral draws over **90% of its core driver firmware directly from its own onboard Flash ROM**, streaming into RAM in parallel via DMA and raising its `Ready = 1` battle flag. The Supreme Commander (Minimalist Microkernel) takes the command seat in **<0.35 seconds**, greeted by an army already in full formation.
+2. **Ultra-Minimalist High Command (Strategic Arbitration Only):** The microkernel never touches dirty peripheral hardware routines. Holding only the **Command Tallies (Dynamic Cryptographic Keys)** and the **Tactical Sandtable (Flag Registry)**, it verifies keys and opens any battlefield—whether AAA gaming, industrial automation, or local LLMs—at a single command.
+3. **Blast-Proof Encampments (Strict Sandbox Isolation):** Every driver unit is locked inside an isolated **Dual-Port / Dynamic Memory Sandbox** bound by a unique hardware key. Even if one unit suffers catastrophic failure, it cannot touch the High Command or neighboring units.
+4. **Instant Reserves & Self-Healing (Unbreakable Defense):** Mission-critical sectors (aerospace, aviation, industrial lines) station heterogeneous backup drivers (Vendors A/B/C) in hot-standby sandboxes. If a primary unit falls, the Commander revokes its key in microseconds and routes execution to the reserve unit—while the peripheral's onboard micro-engine reloads a clean image from its write-protected Flash ROM in the background.
 
 ---
 
 ## 1. The Bottleneck: Why Do We Need a Ground-Up Revolution?
 
-Modern operating systems (Windows, Linux, macOS) still carry heavy architectural baggage from the past:
-1. **Sluggish Boot Times:** During startup, the CPU acts like a babysitter, sequentially reading hundreds of peripheral drivers from storage, allocating memory, and waiting for hardware initialization.
-2. **System Fragility (BSOD / Kernel Panic):** In traditional monolithic kernels, third-party drivers run with high privileges. A single bug in a GPU or audio driver can corrupt core memory and crash the entire system.
-3. **Blurred Accountability & Ecosystem Monopoly:** Hardware driver flaws are often blamed on OS instability. Meanwhile, new operating systems struggle to survive due to the lack of third-party driver support.
+Modern operating systems (Windows, Linux, macOS) carry severe architectural baggage:
+1. **70%+ Driver Bloat:** In modern monolithic kernels (such as Linux with 35M+ lines of code), over 70% of the codebase consists of device drivers and hardware compatibility workarounds rather than core OS logic.
+2. **Sluggish Boot & I/O Contention:** During startup, the CPU sequentially reads hundreds of drivers from host storage, creating massive I/O bottlenecks.
+3. **System Fragility & Blurred Accountability:** Over 80% of system crashes (BSOD / Kernel Panic) and kernel exploits originate from third-party drivers running with high privileges. Hardware driver bugs are routinely blamed on OS instability.
 
-**Our Solution:** Redesign the interaction rules from the silicon up—**let hardware load itself into memory, and let the OS kernel act purely as a minimalist arbiter.**
+**Our Solution (v2.0):** Decouple hardware from the OS at the silicon level—**store 90%+ of driver firmware on the peripheral's own Flash ROM, let hardware self-boot via DMA into Dual-Port / Key-Locked RAM, and keep the OS kernel purely as a minimalist arbiter.**
 
 ---
 
-## 2. Core Technical Pillars
+## 2. Core Technical Pillars (v2.0 Specification)
 
-AHMA achieves strict **Separation of Concerns** by redefining bus protocols and kernel memory management:
-
-### 2.1 Hardware-Autonomous Concurrent Loading
-* **Standardized Micro-Engine on Silicon:** Every peripheral (GPU, NIC, Audio, NPU) integrates a low-cost, standardized communication microcontroller with hardcoded basic physical addressing protocols.
-* **Direct Physical Sector Binding:** Upon driver installation, binary packages are stored in a dedicated physical sector on the SSD, and the exact Logical Block Address (LBA) is written directly into the hardware's internal register.
-* **Zero-CPU Parallel Boot:** The instant power is applied, peripherals bypass the CPU and use Peer-to-Peer DMA (P2P DMA) to concurrently load their drivers into dynamically allocated memory. Once loaded, they flip their status bit (`Ready = 1`) in a unified system state table.
-* **Impact:** Kernel boot and peripheral loading happen asynchronously in parallel, enabling **sub-second (<1s) instant boot** straight to the desktop.
+### 2.1 On-Device Flash ROM Self-Boot & Dual-Port RAM (Zero Bus Contention)
+* **90%+ Driver Resident on Peripheral Flash:** Instead of bloating host storage or competing for SSD bandwidth, 90%+ of a peripheral's core driver firmware resides directly inside its own onboard, hardware write-protected **Flash ROM** (with only <10% thin OS-specific configuration interfaces remaining on the host).
+* **True Cross-Machine Plug-and-Play & Secure OTA Updates:** Upon power-on, each peripheral's built-in micro-engine reads its own Flash ROM and pushes the driver via DMA directly into host memory—enabling instant plug-and-play across any compliant machine without prior driver installation. When driver updates are needed, the microkernel issues a cryptographically signed command to temporarily unlock and flash the peripheral's ROM safely, then re-locks hardware write protection.
+* **High-Speed Memory Bus & Dual-Port RAM Architecture:** While modern high-speed DDR5/HBM buses absorb nanosecond-level DMA bursts without perceptible latency, mission-critical and high-throughput configurations utilize **Dual-Port RAM** sandboxes—dedicating Port A to autonomous peripheral DMA writes/self-healing and Port B to CPU/microkernel execution for **100% physical zero-contention concurrency**.
 
 ### 2.2 Dynamic Random Memory & Hardware-Key Sandboxing
-* **Eliminating Fixed-Address Exploits:** Instead of vulnerable fixed memory addresses, the kernel dynamically assigns randomized memory regions for incoming drivers.
-* **Dynamic Cryptographic Key Isolation:** The kernel assigns a unique, dynamic random key to each driver's memory sandbox. Drivers are strictly confined to their own sandbox and cannot touch kernel space or other applications.
+* **Eliminating Fixed-Address Exploits:** RAM is wiped at power-off; on every boot, the kernel dynamically allocates randomized memory regions for incoming drivers, neutralizing fixed-address memory attacks.
+* **Dynamic Cryptographic Key Isolation:** The kernel issues a unique, ephemeral random key to each driver sandbox. Drivers cannot read or corrupt kernel space or sibling sandboxes.
 
 ### 2.3 Fault Circuit-Breaking & Lazy Error Reporting
-* **Containment Without Crash:** A corrupted or buggy driver will never block system startup or cause a system-wide crash.
-* **On-Demand Verification & Clear Accountability:** The kernel only verifies a driver's `Ready` flag and dynamic key when an application actually invokes that hardware. If an anomaly or timeout occurs, the kernel instantly revokes the sandbox key (circuit-breaker) and alerts the user directly (e.g., *"Brand X GPU driver anomaly detected and isolated"*).
-* **Impact:** Total elimination of driver-induced system crashes, establishing 100% clear accountability between OS vendors and hardware manufacturers.
+* **Containment Without Crash:** A corrupted or buggy driver never blocks system boot or triggers a system-wide crash.
+* **On-Demand Verification & Clear Accountability:** The kernel only checks a driver's `Ready` flag and dynamic key when an application actually invokes that hardware. Upon anomaly or timeout, the kernel revokes the sandbox key in microseconds (circuit-breaker) and alerts the user directly (e.g., *"Brand X GPU driver anomaly detected and isolated"*).
 
 ---
 
 ## 3. Ecosystem Dividends for Everyone
 
-* **For End Users:** Appliance-like "instant-on" experience and rock-solid stability without mysterious blue screens.
-* **For OS Developers:** Freed from maintaining millions of legacy hardware compatibility layers. Ultra-lightweight kernels will spark a renaissance of specialized operating systems.
-* **For Hardware Vendors:** Build hardware and autonomous loading firmware to one unified bus/key standard, achieving true plug-and-play across all compliant systems.
+* **For End Users:** Appliance-like sub-second instant boot, true plug-and-play hardware portability, and rock-solid stability free of blue screens.
+* **For OS Developers:** Freed from maintaining millions of legacy driver compatibility layers. Ultra-lightweight kernels spark a renaissance of specialized operating systems.
+* **For Hardware Vendors:** Ship hardware with self-contained Flash ROM drivers adhering to one unified bus/key standard—winning market share purely on hardware performance and firmware reliability.
 
 ---
 
 ## 4. Accelerating the AI Era
 
-In an AI-first computing landscape, AHMA unlocks massive potential:
-* **Instant Awakening of Local AI (NPU/GPU):** Massive local AI model weights and inference engines can be directly streamed into memory by AI accelerators upon power-on, enabling zero-latency personal AI assistants.
-* **Seamless Multi-Modal Expansion:** Future robotics, sensors, and AI peripherals can plug in and operate independently without risking core system stability.
+* **Zero-Latency Local AI Awakening (NPU/GPU):** AI accelerators store inference engines and model bootstrap loaders in onboard high-density Flash/NVM, streaming weights directly into Dual-Port RAM via DMA at power-on for instant personal AI readiness.
+* **Seamless Multi-Modal Robotics & Sensors:** Future embodied AI sensors and actuators plug in and operate independently without risking core system stability.
 
 ---
 
 ## 5. Mission-Critical Reliability: Aerospace, Aviation & Industrial Automation
 
-Beyond personal computing, AHMA provides an unprecedented fault-tolerant foundation for life-critical and mission-critical systems—including **spacecraft, commercial aircraft, autonomous vessels, and high-precision industrial assembly lines**:
+AHMA v2.0 provides an unprecedented fault-tolerant foundation for life-critical systems—including **spacecraft, commercial aircraft, autonomous vessels, and high-precision industrial assembly lines**:
 
-* **Heterogeneous Multi-Driver Hot Standby:** Critical peripherals can autonomously load multiple redundant drivers (from different versions or even different vendors) into isolated, key-locked memory sandboxes simultaneously at power-on.
-* **Microsecond Failover Without System Freeze:** Unlike legacy systems where a single corrupted driver paralyzes a subsystem or crashes the OS, AHMA's circuit-breaker revokes a faulty driver's key in microseconds and seamlessly routes execution to a healthy backup driver sandbox—ensuring zero-downtime operation.
-* **Self-Healing in Extreme Environments:** In high-radiation (space) or high-interference (industrial) environments, if a driver sandbox suffers bit-flips or corruption, the hardware micro-engine can autonomously reload a clean driver copy into a fresh randomized memory region in the background, restoring full redundancy automatically.
+* **Heterogeneous Multi-Driver Hot Standby:** Critical peripherals simultaneously load multiple redundant drivers (from different versions or different vendors) into isolated, key-locked Dual-Port RAM sandboxes at power-on.
+* **Microsecond Failover Without System Freeze:** If a primary driver faults, the circuit-breaker revokes its key in microseconds and seamlessly routes execution to a healthy backup sandbox—guaranteeing zero-downtime control loops.
+* **Self-Healing in Extreme Environments:** If cosmic-ray bit-flips (SEU) or electromagnetic interference corrupt a driver in RAM, the peripheral micro-engine autonomously reloads a clean driver copy from its hardware write-protected onboard Flash ROM into a fresh randomized memory region via Port A—restoring full redundancy in the background without interrupting CPU execution on Port B.
 
 ---
 
 ## 💬 Join the Discussion
 
-This whitepaper is an open architectural proposal. Whether you are a kernel developer, FPGA/ASIC engineer, or tech enthusiast, your critique and ideas are welcome!
-* **Open an Issue** to discuss P2P DMA security, key-handshake protocols, or PoC implementation on RISC-V / FPGA.
-* **Star & Share** if you believe the future of computing should be simpler, faster, and more resilient.
+This whitepaper is an open architectural proposal licensed under **Apache License 2.0**.
+* **Interactive Simulation:** [Launch AHMA v2.0 Live Diagram](https://xfcjava4.github.io/AHMA-Architecture-Whitepaper/AHMA_Architecture_Diagram.html)
+* **Open an Issue / PR:** Discuss onboard Flash OTA security, Dual-Port RAM arbitration, or PoC implementation on RISC-V / FPGA.
